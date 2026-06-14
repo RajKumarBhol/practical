@@ -1,36 +1,90 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Shared Expenses Terminal v1.0
 
-## Getting Started
+A full-stack shared expenses management application for flatmates, built with **Next.js 16**, **Prisma ORM**, and **SQLite**. Features a sophisticated CSV import pipeline that detects and resolves 12+ categories of data quality anomalies.
 
-First, run the development server:
+**Live Demo:** https://practical-app.vercel.app  
+**GitHub:** https://github.com/RajKumarBhol/practical
+
+---
+
+## Features
+
+- **CSV Import with Anomaly Detection** — Ingests expense CSV files and detects: duplicates, missing payers, unknown users, ambiguous dates, membership out-of-bounds, settlement misclassifications, invalid split percentages, zero amounts, negative amounts, and more
+- **Two-Phase Staging Buffer** — All imported rows pass through a staging table; clean rows auto-approve, flagged rows await human review
+- **Ledger Audit** — Full searchable ledger of committed expenses with per-user filterable audit trail
+- **Cash Settlements** — Debt minimisation algorithm calculates the minimum number of cash transfers to clear all balances
+- **Membership Timeline** — Per-flatmate residency windows with date-range validation on all expense assignments
+- **Multi-currency** — INR and USD support with configurable exchange rates
+
+---
+
+## AI Tools Used
+
+This project was built in collaboration with **Antigravity** (Google DeepMind AI assistant) using Gemini and Claude models. See [AI_USAGE.md](./AI_USAGE.md) for full details including three documented cases where the AI produced errors and how they were corrected.
+
+---
+
+## Setup Instructions
+
+### Prerequisites
+
+- **Node.js** v18.0.0 or higher — [Download](https://nodejs.org/)
+- **Git** — [Download](https://git-scm.com/)
+
+### Local Development
 
 ```bash
+# 1. Clone the repository
+git clone https://github.com/RajKumarBhol/practical.git
+cd practical
+
+# 2. Install dependencies
+npm install
+
+# 3. Generate Prisma client
+npx prisma generate
+
+# 4. Create SQLite database and apply schema
+npx prisma db push
+
+# 5. Seed flatmate users and membership timelines
+node prisma/seed.js
+
+# 6. Start the development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Using the Application
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Import CSV** — Click "IMPORT CSV" in the header to load `expenses_export.csv`, or paste CSV content into the Staged Buffer tab
+2. **Review Anomalies** — In the "Staged Buffer" tab, click "Review" on any PENDING row to inspect anomalies and approve/reject/edit
+3. **View Ledger** — In "Ledger Audit", see all committed transactions with search and per-user filtering
+4. **Settle Debts** — In "Cash Settlements", view optimised debt flows and click "MARK PAID" to record payments
+5. **Manage Timelines** — In "Timeline", view and edit each flatmate's join/leave dates
+6. **Reset** — Click "RESET" in the header to wipe and re-seed the database
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## Project Documentation
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| File | Description |
+|------|-------------|
+| [SCOPE.md](./SCOPE.md) | Full anomaly log for the CSV and complete database schema |
+| [DECISIONS.md](./DECISIONS.md) | Architecture decision log with options considered and rationale |
+| [IMPORT_REPORT.md](./IMPORT_REPORT.md) | Row-by-row import report with all detected anomalies |
+| [AI_USAGE.md](./AI_USAGE.md) | AI tools used, key prompts, and 3 documented error cases |
+| [GUIDE.md](./GUIDE.md) | Detailed operational guide for all application modules |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## Tech Stack
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Layer | Technology |
+|-------|-----------|
+| Framework | Next.js 16.2.9 (App Router, Server Actions) |
+| Database | SQLite via Prisma ORM 6.19.3 |
+| Language | TypeScript 5 |
+| Styling | Tailwind CSS 4 |
+| Deployment | Vercel |
